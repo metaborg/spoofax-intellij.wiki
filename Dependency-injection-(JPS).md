@@ -6,60 +6,17 @@ The JPS plugin uses two dependency injection mechanisms:
 The implementation tries to use Guice where possible. 
 
 ## Bindings
-The Guice bindings can be found in the `SpoofaxJpsDependencyModule` class.
+The Guice bindings can be found in the [`SpoofaxJpsDependencyModule`](<https://github.com/metaborg/spoofax-intellij/blob/develop/src/main/java/org/metaborg/spoofax/intellij/jps/SpoofaxJpsDependencyModule.java>) class.
 
-The Service Loader bindings can be found in the `src/main/resources/META-INF/services` folder of the module.
+The Service Loader bindings can be found in the [`src/main/resources/META-INF/services`](<https://github.com/metaborg/spoofax-intellij/tree/develop/src/main/resources/META-INF/services>) folder of the module.
 
 
 ## Class instantiated by Guice
 A class that's instantiated by Guice has its dependencies marked `private final` and injected through a `private` constructor that's marked `@Inject`. If the class is intended to be used as a singleton class, the class is marked `@Singleton`. Finally, the class is registered in the Guice module.
 
-> Here's an example singleton class:
-> ```
-> @Singleton
-> public final class MySingleton {
->     private final SomeObject someObject;
->     private final SomeDependency someDependency;
-> 
->     @Inject
->     private MySingleton(SomeObject someObject, SomeDependency someDependency) {
->         this.someObject = someObject;
->         this.someDependency = someDependency;
->     }
-> }
-> ```
-> 
-> And to register it (in the dependency module class):
-> 
-> ```
-> bind(MySingleton .class).in(Singleton.class);
-> ```
 
 
 ## Class _not_ instantiated by Guice
 Some classes are instantiated through the _service loader_, so we can't use Guice constructor injection to get our dependencies. In that case, abuse Guice to inject the dependencies through the `JpsPlugin.injector().injectMembers(this)` method.
 
-> Here's an example singleton class that's not instantiated through Guice.
-> 
-> ```
-> @Singleton
-> public final class MySingleton {
->     private SomeObject someObject;
->     private SomeDependency someDependency;
-> 
->     /**
->      * This instance is created by JPS plugin system.
->      * Do not call this method manually.
->      */
->     public MySingleton() {
->         JpsPlugin.injector().injectMembers(this);
->     }
->     
->     @Inject
->     @SuppressWarnings("unused")
->     private void inject(SomeObject someObject, SomeDependency someDependency) {
->         this.someObject = someObject;
->         this.someDependency = someDependency;
->     }
-> }
-> ```
+> **Note**: Only the `org.metaborg.spoofax.intellij.jps` namespace may contain classes that use the `injectMembers()` method.
